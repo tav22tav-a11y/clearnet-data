@@ -1,4 +1,4 @@
-name: Publish verified ClearNet phone test
+name: Preserve ClearNet baseline and remove superseded releases
 on:
   push:
     branches: [publish/preview-simple-24-416c34a]
@@ -39,9 +39,46 @@ jobs:
           assert "versionName='1.2.14-preview-simple'" in text
           assert 'application-debuggable' not in text
           CHECK
-      - name: Update verified release notes without changing APK or update manifest
+      - name: Verify promoted baseline and remove only inventoried old releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: tav22tav-a11y/clearnet-data
         run: |
-          gh release edit v1.2.14-preview-simple --notes-file RELEASE_NOTES.txt
+          python3 - <<'CLEANUP'
+          import json, subprocess
+          def api(path, method='GET'):
+              result = subprocess.run(['gh', 'api', '--method', method, path], check=True, capture_output=True, text=True)
+              return json.loads(result.stdout) if result.stdout.strip() else None
+          repo = 'tav22tav-a11y/clearnet-data'
+          keep = api(f'repos/{repo}/releases/461442391')
+          assert keep['tag_name'] == 'v1.2.14-preview-simple' and not keep['draft']
+          apk = next(a for a in keep['assets'] if a['name'] == 'ClearNet-Preview-1.2.14-simple.apk')
+          assert apk['size'] == 31767563 and apk['digest'] == 'sha256:0b02a599c5fd97b3eb1f633095af2406723ff9d3cc8250d5feb257c40b59ea91'
+          manifest = api(f'repos/{repo}/contents/app-update-preview.json?ref=main')
+          import base64
+          manifest = json.loads(base64.b64decode(manifest['content']))
+          assert manifest['versionCode'] == 24 and manifest['apkUrl'] == apk['browser_download_url']
+          assert manifest['sha256'] == apk['digest'].removeprefix('sha256:')
+          old = {
+              460397831: 'v1.2.12-preview-routecheck',
+              460274806: 'v1.2.11-preview-auto',
+              460238062: 'v1.2.10-preview-auto',
+              460083879: 'v1.2.9-preview-auto',
+              460063483: 'v1.2.8-preview-auto',
+              460049695: 'v1.2.7-preview-auto',
+              460040348: 'v1.2.6-preview-auto',
+              459322791: 'v1.2.5-preview-auto',
+          }
+          present = {r['id']: r for r in api(f'repos/{repo}/releases?per_page=100')}
+          for ident, tag in old.items():
+              if ident not in present:
+                  continue
+              assert present[ident]['tag_name'] == tag and ident != keep['id']
+              api(f'repos/{repo}/releases/{ident}', 'DELETE')
+              api(f'repos/{repo}/git/refs/tags/{tag}', 'DELETE')
+              print('REMOVED_OLD_RELEASE', tag)
+          remaining = api(f'repos/{repo}/releases?per_page=100')
+          assert [r['id'] for r in remaining] == [keep['id']]
+          print('BASELINE_RETAINED', keep['tag_name'])
+          CLEANUP
+          gh release edit v1.2.14-preview-simple --title 'ClearNet 1.2.14 — сохранённая основная версия' --notes-file RELEASE_NOTES.txt
