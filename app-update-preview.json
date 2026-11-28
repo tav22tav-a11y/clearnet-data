@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "packageName": "com.clearnet.app.preview",
-  "versionCode": 25,
-  "versionName": "1.2.15-preview-candidates",
-  "apkUrl": "https://github.com/tav22tav-a11y/clearnet-data/releases/download/v1.2.15-preview-candidates/ClearNet-Preview-1.2.15-candidates.apk",
-  "sha256": "2375244fc35102903b50f18fec1616542a934f843dad115a4919beee08762b34",
-  "sizeBytes": 31771659,
+  "versionCode": 26,
+  "versionName": "1.2.16-preview-demo",
+  "apkUrl": "https://github.com/tav22tav-a11y/clearnet-data/releases/download/v1.2.16-preview-demo/ClearNet-Preview-1.2.16-demo.apk",
+  "sha256": "b8d38b6cb0510f420f85ed6573c5a61d57006f9852e3712a4f71fd866b147f28",
+  "sizeBytes": 31870019,
   "minSdk": 24
 }
