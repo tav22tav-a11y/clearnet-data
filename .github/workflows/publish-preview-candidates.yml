@@ -38,8 +38,8 @@ jobs:
           assert "versionName='1.2.15-preview-candidates'" in text
           assert 'application-debuggable' not in text
           CHECK
-      - name: Publish phone-test APK and checksum only
+      - name: Update release notes after verified update-channel promotion
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: tav22tav-a11y/clearnet-data
-        run: gh release create v1.2.15-preview-candidates ClearNet-Preview-1.2.15-candidates.apk SHA256SUMS --title 'ClearNet 1.2.15 — домены-кандидаты по играм' --notes-file RELEASE_NOTES.txt --prerelease
+        run: gh release edit v1.2.15-preview-candidates --title 'ClearNet 1.2.15 — домены-кандидаты по играм' --notes-file RELEASE_NOTES.txt
