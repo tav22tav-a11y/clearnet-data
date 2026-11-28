@@ -1,112 +1,68 @@
-# ClearNet Privacy Policy / Политика конфиденциальности ClearNet
+# ClearNet Preview — редакция 6 / Revision 6
 
-**Effective date / Дата вступления в силу:** 30 October 2026 / 30 октября 2026 г.  
-**Policy version / Версия политики:** 2026-10-30
+Эта редакция предназначена для тестовой 1.2.15 после отдельного принятия в приложении. Сохранённая 1.2.14 продолжает отправлять только числовые отчёты и не получает сбор кандидатов через обновление базы.
 
----
+This revision applies to Preview 1.2.15 after acceptance in the app. The saved 1.2.14 remains numeric-only; a rule-list update does not add candidate collection.
 
-## English
+Политика конфиденциальности ClearNet Preview
+Редакция от 28 ноября 2026 года.
+Оператор: Тарасов Антон Владимирович. Поддержка и обращения о данных: Norf22@mail.ru.
 
-### 1. Purpose and scope
-ClearNet is an on-device ad-domain filtering app for selected games. It uses Android's local `VpnService`. ClearNet is not a remote VPN service, does not change your apparent location, and does not route traffic through a ClearNet-operated remote server.
+1. Согласие и назначение
+ClearNet помогает ограничивать рекламу в играх. После нажатия «Согласен» включаются описанные ниже автоматическая проверка доменов, обновления и почасовые отчёты с доменами-кандидатами и идентификаторами соответствующих игр. Отдельные флажки для них не используются. До принятия этой редакции обработка и отправка выключены. VPN включается отдельным действием.
 
-### 2. Data processed locally on the device
-To identify games, ClearNet reads the launchable apps visible to Android and package metadata such as package names, labels, categories, and local APK files. APK files may be inspected locally for common game-engine markers.
+2. Что остаётся на телефоне
+Для определения игр локально читаются доступные сведения о приложениях, их категории и признаки игровых движков в APK. Нераспознанную игру можно добавить вручную. Полный список установленных приложений, игровые сохранения и личные файлы разработчику не отправляются. Идентификаторы игр с наблюдаемыми доменами включаются в отчёты по пункту 5. Сохраняются настройки, базы правил и ограниченные технические счётчики; журнал VPN содержит до 96 кодов событий и времени, записи старше семи дней удаляются при обращении к журналу.
 
-ClearNet stores selected or disabled game package names, downloaded filter lists, locally observed DNS domain candidates, ad-domain counters, and confirmed learned ad-domain candidates. These items are used only to provide and improve filtering on that device.
+3. Работа защиты
+Локальный VPN обрабатывает соединения текущего профиля Android, включая общие службы. Выключенные игры, сохранённые исключения, ClearNet и поддерживаемые браузеры Яндекса проходят вне VPN. На телефоне проверяются DNS-запросы и доступные начальные имена серверов. HTTPS не расшифровывается, сертификаты устанавливать не нужно. Пароли, токены и содержимое соединений не записываются и не передаются разработчику.
 
-### 3. DNS processing and external providers
-DNS requests for blocked domains are answered locally with `NXDOMAIN`. DNS requests that are not blocked are sent using DNS-over-HTTPS, first to **Google Public DNS** (`dns.google`) and, if necessary, to **Cloudflare DNS** (`cloudflare-dns.com`). Those providers necessarily receive the DNS query and ordinary network metadata such as the source IP address under their own privacy terms. ClearNet does not control how those independent providers process their server-side logs.
+4. Автоматическая проверка доменов
+При работающей защите до восьми доменных имён из соединений выбранных игр и случайный номер запроса отправляются по HTTPS сервису clearnet-domain-check-production.up.railway.app на Railway. Отправка требует подтверждённой принадлежности соединения выбранной игре; общие службы и неизвестные владельцы не включаются. Пакеты и названия игр, IP игровых серверов, полные адреса страниц и содержимое трафика в запрос не входят. Сервис сверяет имена и DNS-алиасы с рекламными правилами; неизвестное имя само по себе не считается рекламой. Подтверждённые правила применяются без перезапуска VPN. Локальная очередь ограничена 128 именами, кэш правил действует до 15 минут и исключён из резервного копирования.
 
-Provider information:
-- Google Public DNS privacy information: https://developers.google.com/speed/public-dns/privacy
-- Cloudflare public DNS privacy information: https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/
+5. Почасовые отчёты и домены-кандидаты
+Примерно раз в час автоматически отправляется отчёт для проверки ClearNet: версия, состояние VPN, счётчики, даты баз, коды и время событий, хеш правил и случайные номера установки, процесса и отчёта. После принятия этой редакции к отчёту добавляется до 64 пар «идентификатор игры — домен» и число наблюдений каждой пары. Идентификатор пакета (например, com.pinwan.buildtopia.huawei) позволяет определить игру для последующего тестирования. Эти данные показывают, что соответствующая игра обращалась к указанному серверу в период сбора.
+Кандидаты собираются только из разрешённых соединений выбранных игр с подтверждённым владельцем. Общие службы, неизвестные владельцы и выключенные игры не включаются. Полный список установленных приложений, IP игровых серверов, полные адреса страниц, снимки экрана, пароли и содержимое трафика не включаются. Кандидат не считается рекламным доменом автоматически и не создаёт правило блокировки.
+Railway принимает отчёты для сохранения через GitHub Actions в закрытый архив разработчика. Расширенные отчёты хранятся в папке diagnostics/domain-candidates отдельно от прежних числовых отчётов. В памяти телефона находится не более 64 пар; несохранённые наблюдения теряются при остановке процесса. До подтверждения архивации на телефоне хранится не более 48 отчётов сроком до 48 часов вне резервного копирования; серверная очередь также ограничена 48 часами. Архив остаётся в закрытой истории GitHub до удаления по обращению оператору. Уже отправленный запрос может завершиться после отзыва согласия.
 
-### 4. Filter-list and game-list updates
-ClearNet downloads public filtering and game-package lists from **jsDelivr** and **GitHub**. These services may receive ordinary connection metadata, such as IP address and user agent, when the app checks for updates. ClearNet does not intentionally send your locally selected games or locally learned domain list to these services.
+6. Обновления и внешние сервисы
+Базы проверяются каждый час и при запуске приложения или VPN, включая работу при выключенном VPN. Каталоги, правила и сведения о новой версии загружаются с GitHub и jsDelivr. Разрешённые DNS-запросы разрешаются Google DNS или Cloudflare; сервис проверки доменов также использует Google DNS. Внешние провайдеры видят IP подключения и обычные технические данные; DNS-провайдер получает запрошенное имя. Их обработка регулируется собственными условиями и может происходить за пределами России. Android, отсутствие сети и лимиты бесплатного хостинга могут задерживать или останавливать обновления и доставку отчётов. При ошибке обновления сохраняются рабочие базы. APK проверяется по размеру, SHA-256, пакету и подписи; Android может запросить подтверждение установки.
 
-Provider information:
-- jsDelivr privacy information: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net
-- GitHub privacy statement: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+7. Управление и удаление
+В этой политике можно отозвать согласие: VPN, новое чтение списка приложений, фоновые обновления и отправка прекращаются; очередь отчётов и кэш автопроверки на телефоне удаляются. Очистка данных ClearNet или удаление приложения удаляет локальные данные. Для доступа, исправления или удаления отправленных данных обращайтесь к Norf22@mail.ru. Политика доступна без согласия и без интернета.
 
-### 5. VPN traffic
-Only apps placed in ClearNet's allowed VPN list use the local VPN. This normally includes detected or selected games. On Huawei devices, the Huawei ID system component may also be included for compatibility with game services.
+8. Ограничения тестовой версии
+Усиленная фильтрация работает для выбранных игровых соединений. Она может влиять на вход, награды и сетевые функции игры; для такой игры можно выключить защиту. Часть рекламы, в том числе ранее загруженной, может оставаться. В этой Preview нет платёжных SDK, действующих подписок и автоматических списаний.
 
-Non-DNS TCP and UDP traffic is forwarded directly to its original destination. ClearNet does not decrypt HTTPS content and does not intentionally store application traffic payloads.
-
-### 6. Data ClearNet does not collect
-ClearNet does not require a ClearNet account and does not include an analytics or advertising SDK. It does not intentionally collect contacts, photos, microphone recordings, precise location, advertising identifiers, payment-card data, or account passwords. ClearNet does not sell user data.
-
-### 7. Storage, backup, and retention
-ClearNet stores the settings and learned filtering data described above in the app's private local storage. Sensitive learned-domain data and game-selection settings are excluded from Android cloud backup and device transfer by the app's backup rules.
-
-Local data remains until it is replaced by normal app operation, app data is cleared, or the app is uninstalled.
-
-### 8. Consent and withdrawal
-ClearNet requires acceptance of the current privacy-policy version before it displays detected games or enables VPN filtering. Consent can be withdrawn from the in-app Privacy Policy screen. Withdrawal disables requested protection and returns the app to the consent screen. You may also clear app data or uninstall ClearNet.
-
-### 9. Children
-ClearNet is not designed to intentionally collect personal information from children. Where local law requires parental or guardian consent for this processing, ClearNet should only be used with that consent.
-
-### 10. Changes
-If this policy changes materially, ClearNet can change the policy version and request a new acceptance before processing resumes.
-
-### 11. Operator and contact
-ClearNet is published by **Anton**, the developer name shown on the official app-store listing.
-
-Privacy requests can be submitted through the public ClearNet data repository on GitHub:  
-https://github.com/tav22tav-a11y/clearnet-data/issues
 
 ---
 
-## Русский
+ClearNet Preview Privacy Policy
+Version dated 28 November 2026.
+Operator: Anton Vladimirovich Tarasov. Support and data requests: Norf22@mail.ru.
 
-### 1. Назначение и область действия
-ClearNet — приложение для локальной фильтрации рекламных доменов в выбранных играх. Оно использует локальный Android `VpnService`. ClearNet не является удалённым VPN-сервисом, не изменяет видимое местоположение пользователя и не направляет трафик через удалённый сервер, управляемый ClearNet.
+1. Consent and purpose
+ClearNet helps limit advertising in games. Selecting Agree authorizes the automatic domain checks, updates and hourly reports with domain candidates and the corresponding game package IDs described below. There are no separate checkboxes for them. Processing and uploads stay off until this version is accepted. Enabling the VPN requires a separate action.
 
-### 2. Данные, обрабатываемые локально на устройстве
-Для определения игр ClearNet читает список запускаемых приложений, который Android делает видимым приложению, и локальные сведения о пакетах: имена пакетов, названия, категории и локальные APK-файлы. APK-файлы могут локально проверяться на наличие известных признаков игровых движков.
+2. Data kept on your phone
+Game detection reads available app information, categories and game-engine markers in APKs locally. You may manually add a missed game. The complete installed-app inventory, game saves and personal files are not sent to the developer. Package IDs of games with observed domains are included in the reports described in section 5. Settings, rule files and bounded technical counters are kept locally. The VPN event log contains at most 96 numeric codes and timestamps; entries older than seven days are removed when the log is accessed.
 
-ClearNet хранит на устройстве имена выбранных или отключённых игровых пакетов, загруженные списки фильтрации, локально замеченные DNS-домены-кандидаты, счётчики рекламных доменов и подтверждённые обученные рекламные домены. Эти данные используются только для работы и улучшения фильтрации на данном устройстве.
+3. Protection
+The local VPN handles connections in this Android profile, including shared services. Disabled games, saved exclusions, ClearNet and supported Yandex browsers bypass it. DNS queries and visible initial server names are checked on the phone. HTTPS is not decrypted and no certificate installation is required. Passwords, tokens and traffic contents are not recorded or sent to the developer.
 
-### 3. DNS и внешние провайдеры
-DNS-запросы к заблокированным доменам обрабатываются локально ответом `NXDOMAIN`. Разрешённые DNS-запросы передаются по DNS-over-HTTPS сначала в **Google Public DNS** (`dns.google`), а при необходимости — в **Cloudflare DNS** (`cloudflare-dns.com`). Эти независимые провайдеры неизбежно получают сам DNS-запрос и обычные сетевые метаданные, например исходный IP-адрес, в соответствии со своими условиями конфиденциальности. ClearNet не управляет тем, как они обрабатывают серверные журналы.
+4. Automatic domain checks
+While protection runs, up to eight domain names from selected-game connections and a random request ID are sent over HTTPS to clearnet-domain-check-production.up.railway.app on Railway. Ownership must be verified as a selected game; shared services and unknown owners are not included. Game packages or names, game-server IPs, full page addresses and traffic contents are not included. The service checks names and DNS aliases against advertising rules; an unknown name alone is not evidence of advertising. Confirmed rules apply without restarting the VPN. The local queue holds at most 128 names; the rule cache expires within 15 minutes and is excluded from backups.
 
-Информация провайдеров:
-- Google Public DNS: https://developers.google.com/speed/public-dns/privacy
-- Cloudflare Public DNS: https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/
+5. Hourly reports and domain candidates
+About once an hour, a report is sent to check ClearNet: build version, VPN state, counters, rule dates, event codes and times, a rule-file hash and random installation, process and report IDs. After this revision is accepted, each report also includes up to 64 game-package/domain pairs and the observation count for each pair. A package ID (such as com.pinwan.buildtopia.huawei) identifies the game for later testing. These records indicate that the game contacted the named server during the collection period.
+Candidates come only from allowed connections whose owner is verified as a selected game. Shared services, unknown owners and disabled games are excluded. The complete installed-app inventory, game-server IPs, full page addresses, screenshots, passwords and traffic contents are excluded. A candidate is not automatically classified as advertising and does not create a blocking rule.
+Railway receives reports for GitHub Actions to save in the developer's private archive. Extended reports use diagnostics/domain-candidates, separately from older numeric reports. Phone memory holds at most 64 pairs; observations not yet saved are lost when the process stops. Up to 48 pending reports remain on the phone for at most 48 hours until archive confirmation, outside backups; the server queue also expires within 48 hours. Archived records stay in private GitHub history until removal is requested from the operator. A request already sent may finish after consent is withdrawn.
 
-### 4. Обновление списков
-ClearNet загружает публичные списки фильтрации и игровые списки с **jsDelivr** и **GitHub**. При проверке обновлений эти сервисы могут получать обычные сетевые метаданные, например IP-адрес и User-Agent. ClearNet намеренно не отправляет туда список выбранных пользователем игр или локально обученный список доменов.
+6. Updates and external services
+Rules are checked hourly and when the app or VPN starts, including with the VPN off. Catalogs, rules and version information come from GitHub and jsDelivr. Allowed DNS queries use Google DNS or Cloudflare; the domain-check service also uses Google DNS. External providers see the connection IP and ordinary technical metadata; DNS providers receive the requested name. Their own terms apply, and processing may occur outside Russia. Android, network outages and free-hosting limits may delay or stop updates and report delivery. Failed updates retain working rule files. APK size, SHA-256, package and signer are checked; Android may ask for installation confirmation.
 
-Информация провайдеров:
-- jsDelivr: https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net
-- GitHub: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+7. Control and deletion
+Withdraw consent in this policy to stop the VPN, new app-inventory access, background updates and uploads; the local report queue and domain-check cache are cleared. Clearing ClearNet data or uninstalling removes local data. For access, correction or deletion of uploaded data, contact Norf22@mail.ru. This policy is available without consent and offline.
 
-### 5. VPN-трафик
-Через локальный VPN проходят только приложения, помещённые ClearNet в разрешённый список VPN. Обычно это обнаруженные или выбранные игры. На устройствах Huawei для совместимости с игровыми сервисами в этот список также может включаться системный компонент HUAWEI ID.
-
-TCP- и UDP-трафик, не являющийся DNS, пересылается напрямую исходному назначению. ClearNet не расшифровывает HTTPS-содержимое и намеренно не сохраняет содержимое сетевого трафика приложений.
-
-### 6. Что ClearNet не собирает
-ClearNet не требует отдельной учётной записи ClearNet и не содержит SDK аналитики или рекламы. Приложение намеренно не собирает контакты, фотографии, записи микрофона, точное местоположение, рекламные идентификаторы, данные банковских карт или пароли учётных записей. ClearNet не продаёт пользовательские данные.
-
-### 7. Хранение, резервное копирование и срок хранения
-Описанные выше настройки и данные обучения хранятся в приватном локальном хранилище приложения. Чувствительные обученные домены и настройки выбора игр исключены правилами ClearNet из облачного резервного копирования Android и переноса на другое устройство.
-
-Локальные данные сохраняются до их обычного обновления приложением, очистки данных приложения или удаления ClearNet.
-
-### 8. Согласие и его отзыв
-ClearNet требует согласия с текущей версией политики до отображения обнаруженных игр и включения VPN-фильтрации. Согласие можно отозвать на экране «Политика конфиденциальности». После отзыва запрошенная защита отключается, а приложение возвращается к экрану согласия. Пользователь также может очистить данные приложения или удалить ClearNet.
-
-### 9. Дети
-ClearNet не предназначен для намеренного сбора персональной информации детей. Если применимое законодательство требует согласия родителя или законного представителя на такую обработку, ClearNet следует использовать только при наличии такого согласия.
-
-### 10. Изменения
-При существенном изменении этой политики ClearNet может изменить номер версии политики и запросить новое согласие до возобновления обработки.
-
-### 11. Оператор и связь
-ClearNet публикуется разработчиком **Anton** — это имя разработчика, указанное на официальной странице приложения в магазине.
-
-Запросы по вопросам конфиденциальности можно направить через публичный репозиторий данных ClearNet на GitHub:  
-https://github.com/tav22tav-a11y/clearnet-data/issues
+8. Preview limitations
+Enhanced filtering applies to selected-game connections. It may affect sign-in, rewards or network features; protection can be disabled for an affected game. Some advertising, including previously cached media, may remain. This Preview has no payment SDK, active subscription or automatic charges.
