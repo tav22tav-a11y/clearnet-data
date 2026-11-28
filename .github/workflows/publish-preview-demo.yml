@@ -1,0 +1,45 @@
+name: Publish verified ClearNet demo
+on:
+  push:
+    branches: [publish/preview-demo-26]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'tav22tav-a11y/clearnet-data' && github.ref == 'refs/heads/publish/preview-demo-26'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install APK verification tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null'
+      - name: Verify exact signed Preview APK
+        run: |
+          sha256sum -c SHA256SUMS
+          APK=ClearNet-Preview-1.2.16-demo.apk
+          TOOLS="$ANDROID_HOME/build-tools/36.0.0"
+          "$TOOLS/apksigner" verify --print-certs "$APK" > /tmp/preview-cert.txt
+          grep -q '^Signer #1 certificate SHA-256 digest: 8f6068c4c107519ec0925e4428a2e7781cf27ce98ee0a4e18e469f92c1f3234c$' /tmp/preview-cert.txt
+          "$TOOLS/aapt2" dump badging "$APK" > /tmp/preview-badging.txt
+          python3 - <<'CHECK'
+          from pathlib import Path
+          import hashlib
+          apk=Path('ClearNet-Preview-1.2.16-demo.apk')
+          assert apk.stat().st_size==31870019
+          assert hashlib.sha256(apk.read_bytes()).hexdigest()=='b8d38b6cb0510f420f85ed6573c5a61d57006f9852e3712a4f71fd866b147f28'
+          text=Path('/tmp/preview-badging.txt').read_text()
+          assert "name='com.clearnet.app.preview' versionCode='26'" in text
+          assert "versionName='1.2.16-preview-demo'" in text
+          assert 'application-debuggable' not in text
+          CHECK
+      - name: Publish verified test installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: tav22tav-a11y/clearnet-data
+        run: gh release create v1.2.16-preview-demo ClearNet-Preview-1.2.16-demo.apk SHA256SUMS --target main --title 'ClearNet 1.2.16 — языки и подготовка подписок' --notes-file RELEASE_NOTES.txt --prerelease
