@@ -1,8 +1,8 @@
 # ClearNet Preview — редакция 6 / Revision 6
 
-Эта редакция предназначена для тестовой 1.2.15 после отдельного принятия в приложении. Сохранённая 1.2.14 продолжает отправлять только числовые отчёты и не получает сбор кандидатов через обновление базы.
+Эта редакция применяется к ClearNet Preview 1.2.15 и 1.2.16 после принятия в приложении. В 1.2.16 добавлены переводы интерфейса; состав данных и версия согласия не изменены. Сохранённая 1.2.14 продолжает отправлять только числовые отчёты и не получает сбор кандидатов через обновление базы.
 
-This revision applies to Preview 1.2.15 after acceptance in the app. The saved 1.2.14 remains numeric-only; a rule-list update does not add candidate collection.
+This revision applies to ClearNet Preview 1.2.15 and 1.2.16 after acceptance in the app. Version 1.2.16 adds UI translations without changing the collected data or consent revision. The saved 1.2.14 remains numeric-only; a rule-list update does not add candidate collection.
 
 Политика конфиденциальности ClearNet Preview
 Редакция от 28 ноября 2026 года.
